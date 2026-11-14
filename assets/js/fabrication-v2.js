@@ -16,7 +16,7 @@ const components={
 };
 const q={
   video:byId('fxVideo'),diagram:byId('fxDiagram'),viewer:byId('fxViewport'),mode:byId('fxModeLabel'),pill:byId('fxViewportPill'),overlay:byId('fxOverlayStage'),
-  title:byId('fxStageTitle'),lead:byId('fxStageDescription'),tag:byId('fxPhaseTag'),number:byId('fxPhaseNumber'),count:byId('fxStageCount'),inputs:byId('fxStageInputs'),output:byId('fxStageOutput'),checks:byId('fxStageChecks'),
+  panel:byId('fxStagePanel'),title:byId('fxStageTitle'),lead:byId('fxStageDescription'),tag:byId('fxPhaseTag'),number:byId('fxPhaseNumber'),count:byId('fxStageCount'),inputs:byId('fxStageInputs'),output:byId('fxStageOutput'),checks:byId('fxStageChecks'),
   scrub:byId('fxScrubber'),elapsed:byId('fxElapsed'),total:byId('fxTotal'),play:byId('fxPlay'),playSymbol:byId('fxPlaySymbol'),playText:byId('fxPlayText'),prev:byId('fxPrev'),next:byId('fxNext'),restart:byId('fxRestart'),mute:byId('fxMute'),fullscreen:byId('fxFullscreen'),hint:byId('fxPlaybackHint'),part:byId('fxPartExplorer'),partTitle:byId('fxPartTitle'),partBody:byId('fxPartBody')
 };
 const stageButtons=[...document.querySelectorAll('[data-fx-step]')];
@@ -30,6 +30,7 @@ const time=()=>isVideo?(q.video.currentTime||0):simTime;
 const indexFor=t=>Math.min(4,Math.max(0,Math.floor((Math.min(t,Math.max(0,duration()-.001))/duration())*5)));
 function updateStage(i){if(i===currentIndex)return;currentIndex=i;const s=stages[i];q.diagram.dataset.stage=String(i);q.number.textContent=pad(i+1);q.count.textContent=pad(i+1)+' / 05';q.tag.textContent=s.tag;q.title.textContent=s.name;q.lead.textContent=s.lead;q.inputs.textContent=s.inputs;q.output.textContent=s.output;q.overlay.textContent=pad(i+1)+' — '+s.short;
  q.checks.replaceChildren(...s.checks.map(label=>{const li=document.createElement('li');li.textContent=label;return li}));
+ if(q.panel)q.panel.setAttribute('aria-labelledby',stageButtons[i].id);
  stageButtons.forEach((b,j)=>{const active=j===i;b.classList.toggle('is-current',active);b.classList.toggle('is-complete',j<i);b.setAttribute('aria-selected',String(active));b.tabIndex=active?0:-1});
 }
 function updateTime(){const t=Math.min(duration(),time());q.elapsed.textContent=stamp(t);q.total.textContent=stamp(duration());q.scrub.max=String(duration());q.scrub.value=String(t);q.scrub.style.setProperty('--fx-seek',((t/duration())*100).toFixed(2)+'%');updateStage(indexFor(t))}
